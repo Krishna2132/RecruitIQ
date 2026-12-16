@@ -73,7 +73,11 @@ class PlaywrightBrowserProvider(BaseJobProvider):
                 ],
             )
 
-        keywords = " ".join(request.keywords) if request.keywords else "Java Developer C2C"
+        query_parts = [p for p in request.keywords if p] if request.keywords else []
+        target_role = getattr(request, "target_role", None)
+        if target_role and target_role.lower() not in " ".join(query_parts).lower():
+            query_parts.insert(0, target_role)
+        keywords = " ".join(query_parts) if query_parts else "Java Developer C2C"
         search_url = (
             "https://www.linkedin.com/search/results/content/"
             f"?keywords={quote_plus(keywords)}"
