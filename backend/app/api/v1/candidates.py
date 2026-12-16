@@ -53,7 +53,7 @@ def create_candidate(
         remote_preference=payload.remote_preference,
         consent_outreach=payload.consent_outreach,
         consent_resume_processing=payload.consent_resume_processing,
-        is_demo=payload.is_demo,
+        is_demo=False,
     )
     db.add(cand)
     db.commit()
@@ -97,3 +97,16 @@ def archive_candidate(
     db.commit()
     db.refresh(cand)
     return _to_summary(cand)
+
+
+@router.delete("/{candidate_id}", status_code=204)
+def delete_candidate(
+    candidate_id: int,
+    db: Session = Depends(get_db),  # noqa: B008
+) -> None:
+    """Permanently delete a candidate and their associated resumes."""
+    cand = db.get(Candidate, candidate_id)
+    if cand is None:
+        raise HTTPException(status_code=404, detail="Candidate not found.")
+    db.delete(cand)
+    db.commit()
