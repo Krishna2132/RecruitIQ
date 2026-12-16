@@ -60,6 +60,41 @@ export const OutreachStudioPage: React.FC = () => {
       ),
   });
 
+  React.useEffect(() => {
+    if (!jobId) return;
+    const job = (jobsData?.items ?? []).find((j) => String(j.id) === jobId);
+    if (!job) return;
+    const recEmail = (job as any).recruiter_email as string | undefined;
+    const matchedRec = (recruiters ?? []).find(
+      (r) =>
+        (recEmail && r.business_email && r.business_email === recEmail) ||
+        (r.full_name && job.title && job.title.toLowerCase().includes(r.full_name.toLowerCase()))
+    );
+    if (matchedRec) {
+      setRecruiterId(String(matchedRec.id));
+      setRecipientEmail(matchedRec.business_email || "");
+    } else if (recEmail) {
+      setRecipientEmail(recEmail);
+    }
+    setSubject(`Candidate Submission — ${job.title}`);
+  }, [jobId, jobsData, recruiters]);
+
+  React.useEffect(() => {
+    if (!resumes || resumes.length === 0) return;
+    const tailoredPdf = resumes.find((r) => r.original_filename.toLowerCase().endsWith(".pdf"));
+    if (tailoredPdf) setResumeId(String(tailoredPdf.id));
+    else setResumeId(String(resumes[0].id));
+  }, [resumes]);
+
+  React.useEffect(() => {
+    const cand = (candidates ?? []).find((c) => String(c.id) === candidateId);
+    const job = (jobsData?.items ?? []).find((j) => String(j.id) === jobId);
+    if (!cand || !job) return;
+    setBody(
+      `Hi,\n\nPlease find attached ${cand.full_name}'s tailored resume for your ${job.title} (${job.engagement_type || "C2C"}) requirement.\n\nRole: ${cand.professional_title} (${cand.years_experience} yrs exp)\n\nBest regards,\nRecruitIQ`
+    );
+  }, [candidateId, jobId, candidates, jobsData]);
+
   const createDraft = useMutation({
     mutationFn: () =>
       apiFetch<DraftItem>("/outreach/drafts", {
@@ -287,7 +322,7 @@ export const OutreachStudioPage: React.FC = () => {
                 >
                   <option value="preview">Preview Mode</option>
                   <option value="test">Test Mode</option>
-                  <option value="live">Live Mode (Restricted)</option>
+                  <option value="live">Live Mode</option>
                 </select>
                 <select
                   value={resumeId}
