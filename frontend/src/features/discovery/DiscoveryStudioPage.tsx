@@ -41,6 +41,7 @@ export const DiscoveryStudioPage: React.FC = () => {
         body: JSON.stringify({
           provider,
           target_role: targetRole,
+          keywords: [targetRole, "C2C"].filter(Boolean),
           raw_content: provider === "csv" || provider === "json" ? rawImport : undefined,
         }),
       }),
@@ -165,7 +166,7 @@ export const DiscoveryStudioPage: React.FC = () => {
               </p>
             </div>
             <a
-              href="https://www.linkedin.com/search/results/content/?keywords=Java%20Developer%20C2C&datePosted=%22past-24h%22"
+              href={`https://www.linkedin.com/search/results/content/?keywords=${encodeURIComponent(`${targetRole} C2C`.trim())}&datePosted=%22past-24h%22&sortBy=%22date_posted%22`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 h-[44px] rounded-lg text-[15px] font-semibold border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-teal)] shrink-0"
