@@ -133,19 +133,24 @@ def customize_resume_with_gemini(
         f"Job Description: {(job.description or '')[:2000]}"
     )
 
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemini-3.5-flash-lite:generateContent"
-    )
+    models_to_try = ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite")
+    used_model = models_to_try[0]
+    resp = None
     with httpx.Client(timeout=25.0) as client:
-        resp = client.post(
-            url,
-            params={"key": settings.gemini_api_key},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json"},
-            },
-        )
+        for m in models_to_try:
+            used_model = m
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            resp = client.post(
+                url,
+                params={"key": settings.gemini_api_key},
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"responseMimeType": "application/json"},
+                },
+            )
+            if resp.status_code == 200 or resp.status_code not in (429, 503, 404):
+                break
+    assert resp is not None
     if resp.status_code != 200:
         raise HTTPException(
             status_code=502,
