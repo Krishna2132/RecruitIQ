@@ -139,6 +139,7 @@ class PlaywrightBrowserProvider(BaseJobProvider):
                             description=text[:2000],
                             country="US",
                             published_at=datetime.now(UTC),
+                            recruiter_name=first_line,
                             recruiter_business_email=emails[0] if emails else None,
                             is_demo=False,
                         )
