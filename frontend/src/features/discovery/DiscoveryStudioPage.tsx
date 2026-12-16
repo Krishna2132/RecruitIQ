@@ -128,7 +128,7 @@ export const DiscoveryStudioPage: React.FC = () => {
             <option value="browser">Browser Discovery (Visible Playwright)</option>
             <option value="csv">CSV Import (User-Supplied)</option>
             <option value="json">JSON Import (User-Supplied)</option>
-            <option value="linkedin">LinkedIn (Manual Browser / Restricted API)</option>
+            <option value="linkedin">LinkedIn</option>
           </select>
         </div>
         <div>
